@@ -952,39 +952,41 @@ function edgeSprite(w,h,color,hs,vs){
 
 /* ================= Scroll sequence ================= */
 var syncBars=function(){}, spriteCanvas=function(){return document.createElement("canvas");};
-var N=120, imgs=new Array(N), seq=document.getElementById("seq"), sx=seq.getContext("2d",{alpha:false}), STAGE=css("--stage"), seqEdges=null;
-/* phones get their own 960 px set, drawn 1:1: no resampling on every frame, so no shimmer, and a faster decode */
-var SMALL=coarse||document.getElementById("frame").clientWidth*Math.min(2,window.devicePixelRatio||1)<=1000, FPX=SMALL?960:1280;
-function src(i){return "frames/"+(SMALL?"m/":"")+"f_"+String(i+1).padStart(3,"0")+".webp?v=7";}
+var seq=document.getElementById("seq"), sx=seq.getContext("2d",{alpha:false}), STAGE=css("--stage"), seqEdges=null;
+/* phones and smaller windows get their own 960 px set, drawn close to 1:1: no shimmer, and a faster decode.
+   Blender render, frames 48 to 246. Touch devices load every second frame. */
+var SMALL=coarse||document.getElementById("frame").clientWidth*Math.min(2,window.devicePixelRatio||1)<=1000, FPX=SMALL?960:1280, FSTEP=coarse?2:1, N=coarse?100:199, imgs=new Array(N);
+function src(i){return "frames/"+(SMALL?"m/":"")+"f_"+String(i*FSTEP+1).padStart(3,"0")+".webp?v=8";}
 function load(i){var im=new Image();im.decoding="async";im.src=src(i);imgs[i]=im;}
-load(0);load(N-1);for(var i=1;i<N-1;i++)load(i);
+/* every second frame first, so the whole movement is there early; the ones in between follow */
+load(0);load(N-1);for(var i=2;i<N-1;i+=2)load(i);for(i=1;i<N-1;i+=2)load(i);
 function getImg(i){for(var k=Math.max(0,Math.min(N-1,i));k>=0;k--){var im=imgs[k];if(im&&im.complete&&im.naturalWidth)return im;}return null;}
 /* progress -> frame. Short hold on the closed player, the screws and front plate come off, then the parts spread and settle. */
-var KEYS=[[0,0],[0.06,0],[0.22,30],[0.46,96],[0.58,N-1],[1,N-1]];
+var KEYS=[[0,0],[0.06,0],[0.58,N-1],[1,N-1]];
 function frameAt(p){for(var i=1;i<KEYS.length;i++){if(p<=KEYS[i][0]){var a=KEYS[i-1],b=KEYS[i];var t=(p-a[0])/(b[0]-a[0]||1);return a[1]+(b[1]-a[1])*t;}}return N-1;}
 
 var LABELS=[
- {t:"Display",s:"2.0 inch colour, cover art and progress",ax:0.421,ay:0.269,side:"L",ly:0.14},
- {t:"Screws",s:"Six screws, opens for repairs",ax:0.102,ay:0.32,side:"L",ly:0.27},
- {t:"Tempered glass",s:"Scratch-resistant front, black border",ax:0.166,ay:0.405,side:"L",ly:0.39},
- {t:"Touch wheel",s:"Scroll, skip, set the volume",ax:0.369,ay:0.496,side:"L",ly:0.5},
- {t:"Wheel sensor",s:"Reads every turn of the wheel",ax:0.497,ay:0.488,side:"L",ly:0.61},
- {t:"Button board",s:"Three switches under the keys",ax:0.484,ay:0.667,side:"L",ly:0.72},
- {t:"Key mat",s:"Shuffle, repeat, favourite",ax:0.4,ay:0.707,side:"L",ly:0.84},
- {t:"Speaker",s:"No headphones needed",ax:0.735,ay:0.214,side:"R",ly:0.05},
- {t:"Battery",s:"2000 mAh lithium cell",ax:0.731,ay:0.325,side:"R",ly:0.12},
- {t:"Back plate",s:"Aluminium with a speaker grille",ax:0.846,ay:0.321,side:"R",ly:0.19},
- {t:"ESP32-S3",s:"Runs the Jellyfin client",ax:0.643,ay:0.452,side:"R",ly:0.26},
- {t:"Headphone DAC",s:"PCM5102A, clean wired sound",ax:0.798,ay:0.479,side:"R",ly:0.33},
- {t:"Speaker amp",s:"MAX98357, drives the speaker",ax:0.769,ay:0.518,side:"R",ly:0.4},
- {t:"USB-C",s:"Charging and updates",ax:0.533,ay:0.554,side:"R",ly:0.47},
- {t:"Headphone jack",s:"3.5 mm, plug in and play",ax:0.84,ay:0.545,side:"R",ly:0.54},
- {t:"Bluetooth",s:"KCX BT, wireless headphones",ax:0.727,ay:0.557,side:"R",ly:0.61},
- {t:"Vibration motor",s:"Felt clicks on the wheel",ax:0.798,ay:0.587,side:"R",ly:0.68},
- {t:"Haptics driver",s:"DRV2605L, drives the motors",ax:0.772,ay:0.619,side:"R",ly:0.75},
- {t:"Charger",s:"TP4056, charges the cell",ax:0.676,ay:0.598,side:"R",ly:0.82},
- {t:"Haptic disc",s:"Soft taps for the keys",ax:0.721,ay:0.652,side:"R",ly:0.89},
- {t:"microSD",s:"Your library, offline",ax:0.646,ay:0.673,side:"R",ly:0.96}
+ {t:"Display",s:"2.0 inch colour, cover art and progress",ax:0.43,ay:0.222,side:"L",ly:0.14},
+ {t:"Screws",s:"Six screws, opens for repairs",ax:0.125,ay:0.379,side:"L",ly:0.27},
+ {t:"Tempered glass",s:"Scratch-resistant front, black border",ax:0.232,ay:0.425,side:"L",ly:0.39},
+ {t:"Wheel sensor",s:"Reads every turn of the wheel",ax:0.525,ay:0.447,side:"L",ly:0.5},
+ {t:"Touch wheel",s:"Scroll, skip, set the volume",ax:0.39,ay:0.503,side:"L",ly:0.61},
+ {t:"Button board",s:"Three switches under the keys",ax:0.475,ay:0.7,side:"L",ly:0.72},
+ {t:"Key mat",s:"Shuffle, repeat, favourite",ax:0.429,ay:0.745,side:"L",ly:0.84},
+ {t:"Speaker",s:"No headphones needed",ax:0.635,ay:0.204,side:"R",ly:0.05},
+ {t:"Battery",s:"2000 mAh lithium cell",ax:0.675,ay:0.372,side:"R",ly:0.12},
+ {t:"Back plate",s:"Aluminium with a speaker grille",ax:0.802,ay:0.35,side:"R",ly:0.19},
+ {t:"ESP32-S3",s:"Runs the Jellyfin client",ax:0.66,ay:0.512,side:"R",ly:0.26},
+ {t:"USB-C",s:"Charging and updates",ax:0.575,ay:0.609,side:"R",ly:0.33},
+ {t:"Headphone DAC",s:"PCM5102A, clean wired sound",ax:0.824,ay:0.518,side:"R",ly:0.4},
+ {t:"Headphone jack",s:"3.5 mm, plug in and play",ax:0.881,ay:0.531,side:"R",ly:0.47},
+ {t:"Haptics driver",s:"DRV2605L, drives the motors",ax:0.793,ay:0.564,side:"R",ly:0.54},
+ {t:"Speaker amp",s:"MAX98357, drives the speaker",ax:0.746,ay:0.612,side:"R",ly:0.61},
+ {t:"Bluetooth",s:"KCX BT, wireless headphones",ax:0.825,ay:0.651,side:"R",ly:0.68},
+ {t:"Vibration motor",s:"Felt clicks on the wheel",ax:0.784,ay:0.684,side:"R",ly:0.75},
+ {t:"Charger",s:"TP4056, charges the cell",ax:0.704,ay:0.659,side:"R",ly:0.82},
+ {t:"Haptic disc",s:"Soft taps for the keys",ax:0.757,ay:0.717,side:"R",ly:0.89},
+ {t:"microSD",s:"Your library, offline",ax:0.682,ay:0.727,side:"R",ly:0.96}
 ];
 var frameEl=document.getElementById("frame"), linesEl=document.getElementById("lines"), labelsEl=document.getElementById("labels");
 var NS="http://www.w3.org/2000/svg", els=[];
@@ -1023,7 +1025,7 @@ function layout(){
 }
 var curP=0, tgtP=0, curF=0, lastKey=-1, lastOpen=-1, lastShown=-1, seqOn=true, drawnA=null, drawnB=null, drawnF=-1, drawnI=-1;
 /* a frame that finished decoding replaces the stand-in on screen when it is closer to the wanted one */
-var dec=decodedWindow(imgs,coarse?8:10,function(i){var a=Math.round(curF);if(drawnI<0||Math.abs(i-a)<Math.abs(drawnI-a))draw(curF,true);});
+var dec=decodedWindow(imgs,coarse?8:16,function(i){var a=Math.round(curF);if(drawnI<0||Math.abs(i-a)<Math.abs(drawnI-a))draw(curF,true);});
 imgs.forEach(function(im){im.addEventListener("load",function(){if(seqOn)dec.touch(curF,true);});});
 function draw(f,force){
   var a=Math.round(f), b=a, fr=0;
@@ -1551,6 +1553,7 @@ setTimeout(function(){layout();update();},600);
      d: date, k: Hardware | Software | Site, s: crew sprite, t: title, b: text, r: optional detail rows.
      The status panel takes its date and latest hardware line from this list. */
   var TIMELINE=[
+    {d:"2026-12-22",k:"Site",s:"body",t:"Exploded view: from AI to real Blender",b:"The exploded view at the top of the page started as an AI-generated animation. It is now a real one, modelled and animated in Blender. Every part is its own 3D model, down to the print on the chips: the screws turn out, the front plate lifts off, and the DAC, amp, haptics, charger and Bluetooth boards of the current build slide out next to each other. Rendered in 4K, with all 21 parts labelled.",img:["log-blender.webp","AI","Blender"]},
     {d:"2026-11-15",k:"Site",s:"sim",t:"Smoother signal path, server optional",b:"The signal path now shows the music as a smooth orange pulse that runs along each line to the next part, instead of a dot that stepped. The section also says it plainly: JFP-1 is made for the automatic sync with your Jellyfin server, and it plays music you copy onto the microSD card without one."},
     {d:"2026-11-15",k:"Site",s:"dac",t:"The signal path, step by step",b:"A new section after the specs follows the music from your Jellyfin server over Wi-Fi to the microSD, through the ESP32-S3 and the DAC to your headphones, or over Bluetooth. A pixel packet runs the route while you look at it."},
     {d:"2026-11-13",k:"Site",s:"display",t:"New name: JFP-1, and a menu that stays",b:"JF-1 is now JFP-1, short for Jellyfin Player 1. On the page, the section menu now stays at the top right while you scroll, and marks the section you are in."},
