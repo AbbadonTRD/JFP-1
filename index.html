@@ -780,15 +780,16 @@ function edgeSprite(w,h,color,hs,vs){
 var syncBars=function(){}, spriteCanvas=function(){return document.createElement("canvas");};
 var seq=document.getElementById("seq"), sx=seq.getContext("2d",{alpha:false}), STAGE=css("--stage"), seqEdges=null;
 /* phones and smaller windows get their own 960 px set, drawn close to 1:1: no shimmer, and a faster decode.
-   Blender render, frames 48 to 246. Touch devices load every second frame. */
-var SMALL=coarse||document.getElementById("frame").clientWidth*Math.min(2,window.devicePixelRatio||1)<=1000, FPX=SMALL?960:1280, FSTEP=coarse?2:1, N=coarse?100:199, imgs=new Array(N);
-function src(i){return "frames/"+(SMALL?"m/":"")+"f_"+String(i*FSTEP+1).padStart(3,"0")+".webp?v=8";}
+   Blender render: s_01 to s_14 are frames 34 to 47 (the switch slides), f_001 to f_199 are frames 48 to 246 (the player opens).
+   Touch devices load every second frame. */
+var SMALL=coarse||document.getElementById("frame").clientWidth*Math.min(2,window.devicePixelRatio||1)<=1000, FPX=SMALL?960:1280, FSTEP=coarse?2:1, SW=14/FSTEP, N=(coarse?100:199)+SW, imgs=new Array(N);
+function src(i){var k=i*FSTEP;return "frames/"+(SMALL?"m/":"")+(k<14?"s_"+String(k+1).padStart(2,"0"):"f_"+String(k-13).padStart(3,"0"))+".webp?v=8";}
 function load(i){var im=new Image();im.decoding="async";im.src=src(i);imgs[i]=im;}
 /* every second frame first, so the whole movement is there early; the ones in between follow */
 load(0);load(N-1);for(var i=2;i<N-1;i+=2)load(i);for(i=1;i<N-1;i+=2)load(i);
 function getImg(i){for(var k=Math.max(0,Math.min(N-1,i));k>=0;k--){var im=imgs[k];if(im&&im.complete&&im.naturalWidth)return im;}return null;}
-/* progress -> frame. Short hold on the closed player, the screws and front plate come off, then the parts spread and settle. */
-var KEYS=[[0,0],[0.06,0],[0.58,N-1],[1,N-1]];
+/* progress -> frame. The switch slides on the closed player, the screws and front plate come off, then the parts spread and settle. */
+var KEYS=[[0,0],[0.06,SW],[0.58,N-1],[1,N-1]];
 function frameAt(p){for(var i=1;i<KEYS.length;i++){if(p<=KEYS[i][0]){var a=KEYS[i-1],b=KEYS[i];var t=(p-a[0])/(b[0]-a[0]||1);return a[1]+(b[1]-a[1])*t;}}return N-1;}
 
 var LABELS=[
