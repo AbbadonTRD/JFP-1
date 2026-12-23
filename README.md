@@ -1,9 +1,9 @@
-<a href="https://jf-1.duneify.com"><img src=".github/assets/hero.webp" alt="JFP-1, a pocket music player for Jellyfin" width="100%"></a>
+<a href="https://jfp-1.duneify.com"><img src=".github/assets/hero.webp" alt="JFP-1, a pocket music player for Jellyfin" width="100%"></a>
 
 <p align="center">
-  <a href="https://jf-1.duneify.com"><b>Website</b></a> &nbsp;·&nbsp;
-  <a href="https://jf-1.duneify.com/#log">Build log</a> &nbsp;·&nbsp;
-  <a href="https://jf-1.duneify.com/#join">Waitlist</a>
+  <a href="https://jfp-1.duneify.com"><b>Website</b></a> &nbsp;·&nbsp;
+  <a href="https://jfp-1.duneify.com/#log">Build log</a> &nbsp;·&nbsp;
+  <a href="https://jfp-1.duneify.com/#join">Waitlist</a>
 </p>
 
 <br>
@@ -12,7 +12,7 @@ JFP-1, short for Jellyfin Player 1, is a pocket music player for your own Jellyf
 
 It plays on the train, in the mountains and on a plane, with no signal needed.
 
-This repository holds the landing page at [jf-1.duneify.com](https://jf-1.duneify.com). The hardware and the firmware are still in the prototype stage.
+This repository holds the landing page at [jfp-1.duneify.com](https://jfp-1.duneify.com). The hardware and the firmware are still in the prototype stage.
 
 <br>
 
@@ -89,7 +89,7 @@ JFP-1 started out with a Raspberry Pi and a SIM card that streamed the library o
 
 ## Build log
 
-The full log with images lives on the [website](https://jf-1.duneify.com/#log). The hardware steps so far:
+The full log with images lives on the [website](https://jfp-1.duneify.com/#log). The hardware steps so far:
 
 | Date | Step |
 | --- | --- |
