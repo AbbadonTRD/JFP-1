@@ -208,7 +208,10 @@ html.pxc input,html.pxc textarea,html.pxc select{cursor:text!important}
 .join-field button:hover{background:var(--orange-soft)}
 .join-msg{min-height:1.4em;font-size:11px}
 .join-msg.err{color:var(--orange-soft)}
-.join.done .join-field,.join.done .join-priv{display:none}
+.join.done .join-field,.join.done .join-news,.join.done .join-priv{display:none}
+.join-form .join-news{display:flex;align-items:center;gap:10px;width:fit-content;max-width:100%;min-height:44px;font:400 15px/1.35 var(--f-display);letter-spacing:0;color:#ecebe6;cursor:pointer}
+.join-news input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--orange);cursor:pointer}
+.join-news span{background:rgba(20,20,19,.86);padding:3px 6px;margin-left:-6px}
 .join-trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .join-field button:disabled{opacity:.6;cursor:default}
 .lk{background:none;border:0;padding:4px 0;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
@@ -569,6 +572,7 @@ html.pxc input,html.pxc textarea,html.pxc select{cursor:text!important}
             <input id="joinEmail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@domain.com" required>
             <button type="submit" id="joinBtn">Join &rarr;</button>
           </div>
+          <label class="join-news" for="joinNews"><input id="joinNews" name="news" type="checkbox"><span>Also send me build updates, at most once a month.</span></label>
           <div class="join-trap" aria-hidden="true"><label for="joinSite">Leave this empty</label><input id="joinSite" name="site" type="text" tabindex="-1" autocomplete="off"></div>
           <fieldset class="join-q" id="joinQ" hidden>
             <legend>How do you listen to your music today?</legend>
@@ -625,7 +629,7 @@ html.pxc input,html.pxc textarea,html.pxc select{cursor:text!important}
   <div class="priv-h"><h2 id="privTitle">Privacy note</h2><button type="button" class="lk priv-x" id="privX">Close</button></div>
   <p>Responsible for this website: Tiago Cevallos, <a href="mailto:tiagocevallos@proton.me">tiagocevallos@proton.me</a>.</p>
   <h3>The waitlist</h3>
-  <p>When you join, we store your email address, the time, your country, your browser language, your type of device, the link that brought you here and your answer to the one question, if you give it. We use this to write to you once when JFP-1 ships and to learn who it is for. We never give it to anyone else for their own use. It is deleted after that email or as soon as you leave the list: use &ldquo;Leave the list&rdquo; in the browser you joined with, or write to us.</p>
+  <p>When you join, we store your email address, the time, your country, your browser language, your type of device, the link that brought you here and your answer to the one question, if you give it. We use this to write to you once when JFP-1 ships and to learn who it is for. Only if you tick the box, we also send you build updates, at most once a month, and store when you agreed. You can stop them at any time. We never give it to anyone else for their own use. It is deleted after that email, or if you get build updates, when you stop them, and in any case as soon as you leave the list: use &ldquo;Leave the list&rdquo; in the browser you joined with, or write to us.</p>
   <h3>Counting visits</h3>
   <p>Every visit is counted without cookies: the time, your time zone and the country it points to, browser language, device, browser, the website that linked here, how long each part of the page was on screen and which buttons were pressed. Your IP address is not stored. It is only used to tell a reload from a new visit, scrambled with a key that changes every day. Visits are deleted after 14 months.</p>
   <h3>Recognising you next time</h3>
@@ -1645,11 +1649,11 @@ setTimeout(function(){layout();update();},600);
   onResize(size); size(); requestAnimationFrame(loop);
 
   /* form: "You're on the list" only appears once the server has confirmed the address */
-  var form=document.getElementById("joinForm"), inp=document.getElementById("joinEmail"), msg=document.getElementById("joinMsg"), btn=document.getElementById("joinBtn"), ask=document.getElementById("joinQ"), sure="";
+  var form=document.getElementById("joinForm"), inp=document.getElementById("joinEmail"), msg=document.getElementById("joinMsg"), btn=document.getElementById("joinBtn"), ask=document.getElementById("joinQ"), news=document.getElementById("joinNews"), sure="";
   function say(t,err){msg.className="join-msg mono"+(err?" err":"");msg.textContent="";if(t){var x=document.createElement("span");x.textContent=t;msg.appendChild(x);}return msg.firstChild;}
   function done(email,thanks){
     sec.classList.add("done");heart=true;
-    var line=say((thanks?"Thank you. ":"")+"You're on the list"+(email?" \u00b7 "+email:"")+". One mail when it ships. ");
+    var line=say((thanks?"Thank you. ":"")+"You're on the list"+(email?" \u00b7 "+email:"")+". "+(jf1.get("jf1-waitlist-news")?"One mail when it ships, plus build updates. ":"One mail when it ships. "));
     var t=jf1.get("jf1-waitlist-t");
     if(t){var b=document.createElement("button");b.type="button";b.className="lk";b.textContent="Leave the list";b.addEventListener("click",function(){leave(b,t);});line.appendChild(b);}
     ask.hidden=!t||!!jf1.get("jf1-waitlist-q");
@@ -1659,16 +1663,16 @@ setTimeout(function(){layout();update();},600);
     b.disabled=true;
     jf1.send({a:"leave",t:t}).then(function(r){
       if(!r.ok)throw 0;
-      ["jf1-waitlist","jf1-waitlist-t","jf1-waitlist-q"].forEach(function(k){jf1.set(k,null);});
-      sec.classList.remove("done");heart=false;ask.hidden=true;inp.value="";say("This sign-up has been deleted. Joined in another browser before? Leave the list there too.");
+      ["jf1-waitlist","jf1-waitlist-t","jf1-waitlist-q","jf1-waitlist-news"].forEach(function(k){jf1.set(k,null);});
+      sec.classList.remove("done");heart=false;ask.hidden=true;inp.value="";news.checked=false;say("This sign-up has been deleted. Joined in another browser before? Leave the list there too.");
     }).catch(function(){b.disabled=false;b.textContent="That did not work. Try again";});
   }
   function join(v,early){
-    var t=jf1.key(), o={a:"join",t:t,email:v,v:jf1.v,site:document.getElementById("joinSite").value,sure:sure===v,early:!!early};
+    var t=jf1.key(), o={a:"join",t:t,email:v,v:jf1.v,site:document.getElementById("joinSite").value,sure:sure===v,early:!!early,news:!early&&news.checked};
     /* two quiet retries if the connection drops; the key stays the same, so the server stores the address once */
     function again(ms){return function(){return new Promise(function(go){setTimeout(go,ms);}).then(function(){return jf1.send(o);});};}
     return jf1.send(o).catch(again(1200)).catch(again(3500)).then(function(r){
-      if(r.ok){jf1.set("jf1-waitlist",v);jf1.set("jf1-waitlist-t",t);}
+      if(r.ok){jf1.set("jf1-waitlist",v);jf1.set("jf1-waitlist-t",t);jf1.set("jf1-waitlist-news",o.news?"1":null);}
       return r;
     });
   }
