@@ -1,0 +1,11 @@
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Something on the website is broken or wrong? [Write an issue](https://github.com/AbbadonTRD/JFP-1/issues/new/choose) instead.
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+    validations:
+      required: true

@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Question
+    url: https://github.com/AbbadonTRD/JFP-1/discussions/new?category=q-a
+    about: You would like to know something about JFP-1.
+  - name: Idea
+    url: https://github.com/AbbadonTRD/JFP-1/discussions/new?category=ideas
+    about: You have a suggestion for the player.
+  - name: Security hole
+    url: https://github.com/AbbadonTRD/JFP-1/security/advisories/new
+    about: Only the maintainer sees it.
